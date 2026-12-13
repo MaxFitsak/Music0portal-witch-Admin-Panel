@@ -1,0 +1,294 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Стати музикантом - Maksym Music";
+    Layout = null;
+
+    bool isAuthenticated = (User?.Identity?.IsAuthenticated ?? false) || ViewBag.UserName != null;
+    string userName = User?.Identity?.Name ?? ViewBag.UserName ?? "Меломан";
+}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary-violet: #7c3aed;
+            --accent-pink: #ec4899;
+            --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            --success-gradient: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a 60%, #090d16);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Шапка сайту */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand-badge .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--brand-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .brand-badge .name-main {
+            background: var(--brand-gradient);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .brand-badge .name-sub {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .auth-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #e2e8f0;
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .welcome-user i {
+            color: var(--accent-pink);
+            font-size: 16px;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-login:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .btn-register, .btn-submit {
+            background: var(--brand-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35);
+        }
+
+        .btn-register:hover, .btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logout:hover { background: #ef4444; color: #fff; }
+
+        /* Контейнер картки */
+        .form-container-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 520px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .icon-badge-success {
+            width: 64px;
+            height: 64px;
+            background: var(--success-gradient);
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #fff;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+        }
+
+        .form-card h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .form-card p {
+            font-size: 15px;
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .alert-success {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+            justify-content: center;
+            padding: 13px;
+            font-size: 15px;
+        }
+
+        @@media (max-width: 640px) {
+            .form-card { padding: 28px 18px; }
+            .navbar { padding: 12px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Шапка сайту -->
+<header class="navbar">
+    <a href="/" class="brand-badge">
+        <div class="logo-icon"><i class="bi bi-soundwave"></i></div>
+        <span class="name-main">MAKSYM</span>
+        <span class="name-sub">MUSIC</span>
+    </a>
+
+    <div class="auth-actions">
+        @if (isAuthenticated)
+        {
+            <div class="welcome-user">
+                <i class="bi bi-person-circle"></i>
+                <span>Привіт, <strong>@userName</strong></span>
+            </div>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-logout" title="Вийти">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
+        }
+        else
+        {
+            <a href="/Auth/Login" class="btn btn-login">Увійти</a>
+            <a href="/Auth/Register" class="btn btn-register">Реєстрація</a>
+        }
+    </div>
+</header>
+
+<!-- Блок повідомлення про успішну заявку -->
+<div class="form-container-wrapper">
+    <div class="form-card">
+        <div class="icon-badge-success">
+            <i class="bi bi-check-lg"></i>
+        </div>
+        
+        <h2>Заявку успішно надіслано!</h2>
+        <p>
+            Дякуємо, <strong>@userName</strong>! Ваш запит на отримання статусу музиканта прийнято. 
+            Адміністратор розгляне його найближчим часом, після чого вам відкриється доступ до завантаження треків.
+        </p>
+
+        <div class="alert-success">
+            <i class="bi bi-clock-history"></i>
+            <span>Статус заявки: очікує підтвердження адміністратора</span>
+        </div>
+
+        <div class="form-actions">
+            <a href="/" class="btn btn-submit">
+                <i class="bi bi-house-door-fill"></i> Повернутися на головну
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

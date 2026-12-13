@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maksym Music - Панель адміністратора</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --accent: #ec4899;
+            --bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #090d16; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tabs { display: flex; gap: 8px; }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .tab-btn.active, .tab-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        main { flex: 1; padding: 32px; max-width: 1200px; width: 100%; margin: 0 auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { color: var(--text-dim); text-transform: uppercase; font-size: 12px; }
+
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        input, select {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            outline: none;
+        }
+        input:focus { border-color: var(--primary); }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
+        .btn-success { background: #22c55e; color: #fff; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+        .badge-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+        .badge-musician { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+        .badge-listener { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2><i class="bi bi-shield-lock"></i> Адмін-панель Maksym Music</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('requests')"><i class="bi bi-person-check"></i> Заявки</button>
+        <button class="tab-btn" onclick="switchTab('users')"><i class="bi bi-people"></i> Користувачі</button>
+        <button class="tab-btn" onclick="switchTab('tracks')"><i class="bi bi-music-note-list"></i> Треки</button>
+        <button class="tab-btn" onclick="switchTab('genres')"><i class="bi bi-tags"></i> Жанри</button>
+    </div>
+</header>
+
+<main>
+    <!-- Вкладка: Заявки музыкантов -->
+    <section id="requests" class="tab-content active">
+        <div class="card">
+            <h3><i class="bi bi-hourglass-split"></i> Заявки на отримання статусу музиканта</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Користувач</th>
+                    <th>Email</th>
+                    <th>Дії</th>
+                </tr>
+                </thead>
+                <tbody id="requestsTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Вкладка: Пользователи -->
+    <section id="users" class="tab-content">
+        <div class="card">
+            <h3><i class="bi bi-people"></i> Усі користувачі</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ім'я / Нікнейм</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Дії</th>
+                </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Вкладка: Треки -->
+    <section id="tracks" class="tab-content">
+        <div class="card">
+            <h3><i class="bi bi-music-note-beamed"></i> Керування треками</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Виконавець</th>
+                    <th>Файл</th>
+                    <th>Дії</th>
+                </tr>
+                </thead>
+                <tbody id="tracksTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Вкладка: Жанры -->
+    <section id="genres" class="tab-content">
+        <div class="card">
+            <h3><i class="bi bi-plus-circle"></i> Додати новий жанр</h3>
+            <div class="form-row" style="margin-top: 14px;">
+                <input type="text" id="genreTitle" placeholder="Назва жанру (наприклад: Jazz)" />
+                <input type="text" id="genreSlug" placeholder="Slug (наприклад: jazz)" />
+                <input type="color" id="genreColor" value="#7c3aed" style="height: 42px;" />
+                <button class="btn btn-primary" onclick="createGenre()"><i class="bi bi-plus"></i> Створити</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Список жанрів</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Slug</th>
+                    <th>Колір</th>
+                    <th>Дії</th>
+                </tr>
+                </thead>
+                <tbody id="genresTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    const API_BASE = '/api';
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+
+        if (tabId === 'requests') loadRequests();
+        if (tabId === 'users') loadUsers();
+        if (tabId === 'tracks') loadTracks();
+        if (tabId === 'genres') loadGenres();
+    }
+
+    // 1. ЗАЯВКИ
+    async function loadRequests() {
+        const res = await fetch(`${API_BASE}/User`);
+        const users = await res.json();
+        const pending = users.filter(u => u.isPendingMusician);
+        const tbody = document.getElementById('requestsTableBody');
+        tbody.innerHTML = '';
+
+        if (pending.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-dim);">Нових заявок немає</td></tr>`;
+            return;
+        }
+
+        pending.forEach(u => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.firstName} (${u.nickname})</td>
+                    <td>${u.email}</td>
+                    <td>
+                        <button class="btn btn-success" onclick="approveMusician(${u.id})"><i class="bi bi-check-lg"></i> Схвалити</button>
+                        <button class="btn btn-danger" onclick="rejectMusician(${u.id})"><i class="bi bi-x-lg"></i> Відхилити</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    async function approveMusician(id) {
+        await fetch(`${API_BASE}/User/${id}/approve-musician`, { method: 'POST' });
+        loadRequests();
+    }
+
+    async function rejectMusician(id) {
+        await fetch(`${API_BASE}/User/${id}/reject-musician`, { method: 'POST' });
+        loadRequests();
+    }
+
+    // 2. КОРИСТУВАЧІ
+    async function loadUsers() {
+        const res = await fetch(`${API_BASE}/User`);
+        const users = await res.json();
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        users.forEach(u => {
+            let roleBadge = '<span class="badge badge-listener">Слухач</span>';
+            if (u.role === 1) roleBadge = '<span class="badge badge-musician">Музикант</span>';
+            if (u.role === 2) roleBadge = '<span class="badge" style="background:#7c3aed;">Адмін</span>';
+            if (u.isPendingMusician) roleBadge += ' <span class="badge badge-pending">Очікує</span>';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.firstName} (${u.nickname})</td>
+                    <td>${u.email}</td>
+                    <td>${roleBadge}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteUser(${u.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    async function deleteUser(id) {
+        if (!confirm('Видалити користувача?')) return;
+        await fetch(`${API_BASE}/User/${id}`, { method: 'DELETE' });
+        loadUsers();
+    }
+
+    // 3. ТРЕКИ
+    async function loadTracks() {
+        const res = await fetch(`${API_BASE}/Track`);
+        const tracks = await res.json();
+        const tbody = document.getElementById('tracksTableBody');
+        tbody.innerHTML = '';
+
+        tracks.forEach(t => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${t.id}</td>
+                    <td>${t.title}</td>
+                    <td>${t.artist}</td>
+                    <td><a href="${t.audioUrl}" target="_blank" style="color:var(--accent);">Слухати</a></td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteTrack(${t.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    async function deleteTrack(id) {
+        if (!confirm('Видалити цей трек?')) return;
+        await fetch(`${API_BASE}/Track/${id}`, { method: 'DELETE' });
+        loadTracks();
+    }
+
+    // 4. ЖАНРИ
+    async function loadGenres() {
+        const res = await fetch(`${API_BASE}/Genre`);
+        const genres = await res.json();
+        const tbody = document.getElementById('genresTableBody');
+        tbody.innerHTML = '';
+
+        genres.forEach(g => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${g.id}</td>
+                    <td>${g.genreMusic}</td>
+                    <td>${g.slug}</td>
+                    <td><span style="display:inline-block; width:16px; height:16px; background:${g.color}; border-radius:50%;"></span></td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteGenre(${g.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    async function createGenre() {
+        const title = document.getElementById('genreTitle').value.trim();
+        const slug = document.getElementById('genreSlug').value.trim();
+        const color = document.getElementById('genreColor').value;
+
+        if (!title || !slug) return alert('Заповніть назву та slug!');
+
+        await fetch(`${API_BASE}/Genre`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ genreMusic: title, slug: slug, color: color })
+        });
+
+        document.getElementById('genreTitle').value = '';
+        document.getElementById('genreSlug').value = '';
+        loadGenres();
+    }
+
+    async function deleteGenre(id) {
+        if (!confirm('Видалити цей жанр?')) return;
+        await fetch(`${API_BASE}/Genre/${id}`, { method: 'DELETE' });
+        loadGenres();
+    }
+
+    // Початкове завантаження
+    loadRequests();
+</script>
+
+</body>
+</html>

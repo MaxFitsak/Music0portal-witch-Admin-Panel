@@ -36,3 +36,4 @@ dotnet ef migrations add <Name> --project Infrastructure --startup-project Maksy
 dotnet ef database update      --project Infrastructure --startup-project MaksymMusic
 ```
 # Music0portal-witch-Admin-Panel
+# Music0portal-witch-Admin-Panel

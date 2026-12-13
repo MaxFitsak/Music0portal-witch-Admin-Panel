@@ -1,0 +1,1190 @@
+@model Application.DTOs.HomeIndexResultDto
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+ViewData["Title"] = "Головна - Maksym Music";
+Layout = null;
+
+bool isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+string userName = User?.Identity?.Name ?? "Меломан";
+
+bool isMusician = Model.IsMusician;
+bool isPendingApproval = Model.IsPendingApproval;
+
+int? selectedGenreId = Model.SelectedGenreId;
+string selectedArtist = Model.SelectedArtist ?? "";
+string searchQuery = Model.SearchQuery ?? "";
+string sortOrder = Model.SortOrder;
+
+int currentPage = Model.CurrentPage;
+int totalPages = Model.TotalPages;
+int totalTracks = Model.TotalTracks;
+
+var genres = Model.Genres;
+var artists = Model.Artists;
+var tracks = Model.Tracks;
+}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary-violet: #7c3aed;
+            --accent-pink: #ec4899;
+            --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a 60%, #090d16);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 95px;
+        }
+
+        /* Шапка сайту */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand-badge .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--brand-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .brand-badge .name-main {
+            background: var(--brand-gradient);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .brand-badge .name-sub {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .auth-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .welcome-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #e2e8f0;
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .welcome-user i {
+            color: var(--accent-pink);
+            font-size: 16px;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-login:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .btn-register, .btn-upload {
+            background: var(--brand-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35);
+        }
+
+        .btn-register:hover, .btn-upload:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .btn-become-musician {
+            background: rgba(236, 72, 153, 0.15);
+            color: #f472b6;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .btn-become-musician:hover {
+            background: rgba(236, 72, 153, 0.25);
+            color: #fff;
+        }
+
+        .btn-pending {
+            background: rgba(234, 179, 8, 0.15);
+            color: #facc15;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            cursor: default;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logout:hover { background: #ef4444; color: #fff; }
+
+        /* Основний макет */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+            gap: 24px;
+        }
+
+        /* Сайдбар із жанрами */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+            backdrop-filter: blur(12px);
+        }
+
+        .sidebar h3 {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-gray);
+            margin-bottom: 14px;
+        }
+
+        .genre-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .genre-item a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .genre-item a:hover, .genre-item.active a {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .genre-item a i {
+            color: var(--accent-pink);
+        }
+
+        .no-genres {
+            color: var(--text-gray);
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        /* Контент треків */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tracks-count {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-gray);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* Панель фільтрації та сортування */
+        .filter-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 190px;
+        }
+
+        .filter-group i {
+            color: var(--accent-pink);
+            font-size: 15px;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            padding: 9px 12px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--primary-violet);
+        }
+
+        .filter-select option {
+            background: #0f172a;
+            color: var(--text-light);
+        }
+
+        .btn-filter-apply {
+            background: var(--brand-gradient);
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-filter-reset {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-gray);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-filter-reset:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        /* Картки треків */
+        .tracks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .track-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .track-card:hover, .track-card.playing {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent-pink);
+        }
+
+        .track-cover {
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #311042, #1e1b4b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #f472b6;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .track-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .track-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .track-artist a:hover {
+            color: #f472b6;
+            text-decoration: underline;
+        }
+
+        .track-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .genre-tag {
+            background: rgba(124, 58, 237, 0.2);
+            color: #c4b5fd;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .play-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            border: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+            transition: transform 0.1s;
+            font-size: 16px;
+        }
+
+        .play-btn:hover { transform: scale(1.08); }
+
+        .empty-state {
+            background: var(--card-bg);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--text-gray);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .empty-state i { font-size: 42px; color: #f472b6; opacity: 0.8; }
+        .empty-state p { font-size: 15px; color: #cbd5e1; }
+
+        /* Посторінкова навігація (Пагінація) */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .page-link {
+            min-width: 38px;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .page-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .page-link.active {
+            background: var(--brand-gradient);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+            pointer-events: none;
+        }
+
+        .page-link.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* Кастомний нижній аудіоплеєр */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(236, 72, 153, 0.25);
+            padding: 12px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            z-index: 200;
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.6);
+            transform: translateY(110%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .player-bar.active {
+            transform: translateY(0);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 260px;
+            min-width: 200px;
+        }
+
+        .player-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.45);
+            animation: spinRecord 8s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .player-bar.is-playing .player-thumb {
+            animation-play-state: running;
+        }
+
+        @@keyframes spinRecord {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .player-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 18px;
+            margin-left: 4px;
+            flex-shrink: 0;
+        }
+
+        .eq-bar {
+            width: 3px;
+            height: 4px;
+            border-radius: 3px;
+            background: var(--brand-gradient);
+            transition: height 0.2s ease;
+        }
+
+        .player-bar.is-playing .eq-bar {
+            animation: eqBounce 0.75s ease-in-out infinite alternate;
+        }
+
+        .player-bar.is-playing .eq-bar:nth-child(1) { animation-duration: 0.55s; }
+        .player-bar.is-playing .eq-bar:nth-child(2) { animation-duration: 0.85s; animation-delay: 0.15s; }
+        .player-bar.is-playing .eq-bar:nth-child(3) { animation-duration: 0.65s; animation-delay: 0.3s; }
+        .player-bar.is-playing .eq-bar:nth-child(4) { animation-duration: 0.9s; animation-delay: 0.1s; }
+
+        @@keyframes eqBounce {
+            0% { height: 4px; opacity: 0.6; }
+            100% { height: 18px; opacity: 1; }
+        }
+
+        .player-center {
+            flex: 1;
+            max-width: 620px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .main-play-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .main-play-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.65);
+        }
+
+        .progress-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-label {
+            font-size: 12px;
+            color: var(--text-gray);
+            font-variant-numeric: tabular-nums;
+            min-width: 36px;
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            cursor: pointer;
+            position: relative;
+            transition: height 0.15s ease;
+        }
+
+        .progress-container:hover { height: 8px; }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--brand-gradient);
+            border-radius: 999px;
+            position: relative;
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.6);
+        }
+
+        .progress-thumb {
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%) scale(0);
+            width: 13px;
+            height: 13px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+        }
+
+        .progress-container:hover .progress-thumb,
+        .player-bar.is-playing .progress-thumb {
+            transform: translateY(-50%) scale(1);
+        }
+
+        .player-volume {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 160px;
+            justify-content: flex-end;
+        }
+
+        .volume-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.85;
+            transition: opacity 0.2s;
+        }
+
+        .volume-btn:hover { opacity: 1; color: var(--accent-pink); }
+
+        .volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 90px;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ec4899;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(236, 72, 153, 0.7);
+        }
+
+        @@media (max-width: 768px) {
+            .main-layout { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .player-bar { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }
+            .player-info { width: auto; flex: 1; }
+            .player-volume { display: none; }
+            .player-center { width: 100%; order: 3; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Шапка сайту -->
+<header class="navbar">
+    <a href="/" class="brand-badge">
+        <div class="logo-icon"><i class="bi bi-soundwave"></i></div>
+        <span class="name-main">MAKSYM</span>
+        <span class="name-sub">MUSIC</span>
+    </a>
+
+    <div class="auth-actions">
+        @if (isAuthenticated)
+        {
+        <div class="welcome-user">
+            <i class="bi bi-person-circle"></i>
+            <span>@Localizer["Hello"], <strong>@userName</strong></span>
+        </div>
+
+        @if (isMusician)
+        {
+        <a href="/Music/Upload" class="btn btn-upload">
+            <i class="bi bi-cloud-arrow-up"></i> @Localizer["Download music"]
+        </a>
+        }
+        else if (isPendingApproval)
+        {
+        <span class="btn btn-pending" title="Адміністратор перевіряє вашу заявку">
+                        <i class="bi bi-hourglass-split"></i> Заявка на розгляді
+                    </span>
+        }
+        else
+        {
+        <a href="/Auth/RequestMusican" class="btn btn-become-musician">
+            <i class="bi bi-mic"></i> Стати музикантом
+        </a>
+        }
+
+        <form asp-controller="Auth" asp-action="Logout" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-logout" title="Вийти">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
+        }
+        else
+        {
+        <a href="/Auth/Login" class="btn btn-login">@Localizer["Login"]</a>
+        <a href="/Auth/Register" class="btn btn-register">Реєстрація</a>
+        }
+        
+        <form asp-controller="Culture" asp-action="SetLanguage" method="post" style="display:inline;">
+            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+            <select name="culture" onchange="this.form.submit()" style="background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid var(--border-color); padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;">
+                <option value="uk" selected="@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "uk" ? "selected" : null)">🇺🇦 UA</option>
+                <option value="en" selected="@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "selected" : null)">🇬🇧 EN</option>
+                <option value="de" selected="@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "selected" : null)">🇩🇪 DE</option>
+            </select>
+        </form>
+    </div>
+</header>
+
+<!-- Основний контент -->
+<div class="main-layout">
+
+    <!-- Сайдбар із фільтрацією за жанрами -->
+    <aside class="sidebar">
+        <h3>Жанри</h3>
+        <ul class="genre-list">
+            <li class="genre-item @(selectedGenreId == null ? "active" : "")">
+                <a asp-controller="Home" asp-action="Index"
+                   asp-route-artist="@selectedArtist"
+                   asp-route-search="@searchQuery"
+                   asp-route-sortOrder="@sortOrder">
+                    <i class="bi bi-fire"></i> @Localizer["All Genres"]
+                </a>
+            </li>
+
+            @if (genres.Any())
+            {
+            foreach (var genre in genres)
+            {
+            <li class="genre-item @(selectedGenreId == genre.Id ? "active" : "")">
+                <a asp-controller="Home" asp-action="Index"
+                   asp-route-genreId="@genre.Id"
+                   asp-route-artist="@selectedArtist"
+                   asp-route-search="@searchQuery"
+                   asp-route-sortOrder="@sortOrder">
+                    <i class="bi bi-music-note-beamed"></i> @genre.GenreMusic
+                </a>
+            </li>
+            }
+            }
+            else
+            {
+            <li style="padding: 8px 0;">
+                <span class="no-genres">@Localizer["No genres yet"]</span>
+            </li>
+            }
+        </ul>
+    </aside>
+
+    <!-- Список пісень, фільтри, сортування та пагінація -->
+    <main class="content-area">
+        <div class="section-header">
+            <h2>
+                Треки
+                <span class="tracks-count">Знайдено: @totalTracks</span>
+            </h2>
+        </div>
+
+        <!-- Форма фільтрації (виконавець + пошук) та сортування -->
+        <form method="get" asp-controller="Home" asp-action="Index" class="filter-bar">
+            @if (selectedGenreId.HasValue)
+            {
+            <input type="hidden" name="genreId" value="@selectedGenreId" />
+            }
+
+            <!-- Пошук за назвою -->
+            <div class="filter-group">
+                <i class="bi bi-search"></i>
+                <input type="text" name="search" value="@searchQuery" class="filter-input" placeholder="Пошук за назвою пісні..." />
+            </div>
+
+            <!-- Фільтр за конкретним виконавцем -->
+            <div class="filter-group">
+                <i class="bi bi-person-lines-fill"></i>
+                <select name="artist" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Всі виконавці</option>
+                    @foreach (var art in artists)
+                    {
+                    <option value="@art" selected="@(selectedArtist == art ? "selected" : null)">@art</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Сортування за різними критеріями -->
+            <div class="filter-group">
+                <i class="bi bi-sort-down"></i>
+                <select name="sortOrder" class="filter-select" onchange="this.form.submit()">
+                    <option value="date_desc" selected="@(sortOrder == "date_desc" ? "selected" : null)">Спочатку нові</option>
+                    <option value="date_asc" selected="@(sortOrder == "date_asc" ? "selected" : null)">Спочатку старі</option>
+                    <option value="title_asc" selected="@(sortOrder == "title_asc" ? "selected" : null)">За назвою (А → Я)</option>
+                    <option value="title_desc" selected="@(sortOrder == "title_desc" ? "selected" : null)">За назвою (Я → А)</option>
+                    <option value="artist_asc" selected="@(sortOrder == "artist_asc" ? "selected" : null)">За виконавцем (А → Я)</option>
+                    <option value="artist_desc" selected="@(sortOrder == "artist_desc" ? "selected" : null)">За виконавцем (Я → А)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filter-apply">
+                <i class="bi bi-funnel-fill"></i> Застосувати
+            </button>
+
+            @if (selectedGenreId.HasValue || !string.IsNullOrEmpty(selectedArtist) || !string.IsNullOrEmpty(searchQuery) || sortOrder != "date_desc")
+            {
+            <a href="/Home/Index" class="btn-filter-reset" title="Скинути всі фільтри">
+                <i class="bi bi-x-lg"></i> Скинути
+            </a>
+            }
+        </form>
+
+        <!-- Виведення треків поточної сторінки (до 5 штук) -->
+        @if (tracks.Any())
+        {
+        <div class="tracks-grid">
+            @foreach (var track in tracks)
+            {
+            var firstGenre = track.Genres?.FirstOrDefault()?.GenreMusic ?? "Музика";
+
+            <div class="track-card" id="card-@track.Id">
+                <div class="track-cover">
+                    @if (!string.IsNullOrEmpty(track.CoverUrl))
+                    {
+                    <img src="@track.CoverUrl" alt="@track.Title" />
+                    }
+                    else
+                    {
+                    <i class="bi bi-disc"></i>
+                    }
+                </div>
+                <div class="track-title" title="@track.Title">@track.Title</div>
+                <div class="track-artist">
+                    <a asp-controller="Home" asp-action="Index"
+                       asp-route-artist="@track.Artist"
+                       asp-route-genreId="@selectedGenreId"
+                       asp-route-sortOrder="@sortOrder"
+                       title="Показати всі пісні виконавця @track.Artist">
+                        @track.Artist
+                    </a>
+                </div>
+                <div class="track-footer">
+                    <span class="genre-tag">@firstGenre</span>
+                    <button type="button" class="play-btn"
+                            onclick="playTrack('@track.Id', '@track.AudioUrl', '@Html.Raw(track.Title.Replace("'", "\\'"))', '@Html.Raw(track.Artist.Replace("'", "\\'"))', '@(track.CoverUrl ?? "")')">
+                        <i class="bi bi-play-fill" id="icon-@track.Id"></i>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+
+        <!-- Посторінкова навігація (показується, коли сторінок > 1, тобто треків більше 5) -->
+        @if (totalPages > 1)
+        {
+        <nav class="pagination-wrapper" aria-label="Навігація по сторінках">
+            <!-- Попередня сторінка -->
+            <a class="page-link @(currentPage <= 1 ? "disabled" : "")"
+               asp-controller="Home" asp-action="Index"
+               asp-route-page="@(currentPage - 1)"
+               asp-route-genreId="@selectedGenreId"
+               asp-route-artist="@selectedArtist"
+               asp-route-search="@searchQuery"
+               asp-route-sortOrder="@sortOrder">
+                <i class="bi bi-chevron-left"></i> Назад
+            </a>
+
+            <!-- Номери сторінок -->
+            @for (int i = 1; i <= totalPages; i++)
+            {
+            <a class="page-link @(i == currentPage ? "active" : "")"
+               asp-controller="Home" asp-action="Index"
+               asp-route-page="@i"
+               asp-route-genreId="@selectedGenreId"
+               asp-route-artist="@selectedArtist"
+               asp-route-search="@searchQuery"
+               asp-route-sortOrder="@sortOrder">
+                @i
+            </a>
+            }
+
+            <!-- Наступна сторінка -->
+            <a class="page-link @(currentPage >= totalPages ? "disabled" : "")"
+               asp-controller="Home" asp-action="Index"
+               asp-route-page="@(currentPage + 1)"
+               asp-route-genreId="@selectedGenreId"
+               asp-route-artist="@selectedArtist"
+               asp-route-search="@searchQuery"
+               asp-route-sortOrder="@sortOrder">
+                Далі <i class="bi bi-chevron-right"></i>
+            </a>
+        </nav>
+        }
+        }
+        else
+        {
+        <div class="empty-state">
+            <i class="bi bi-music-note-slash"></i>
+            <p>За вибраними критеріями пісень не знайдено</p>
+        </div>
+        }
+    </main>
+</div>
+
+<!-- Кастомний анімований аудіоплеєр -->
+<div class="player-bar" id="playerBar">
+    <div class="player-info">
+        <div class="player-thumb" id="playerThumb">
+            <i class="bi bi-disc-fill"></i>
+        </div>
+        <div style="overflow: hidden;">
+            <div id="playerTitle" style="font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Назва треку</div>
+            <div id="playerArtist" style="color: #94a3b8; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Виконавець</div>
+        </div>
+        <div class="equalizer" title="Відтворюється">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+        </div>
+    </div>
+
+    <div class="player-center">
+        <button type="button" class="main-play-btn" id="mainPlayBtn" onclick="toggleMainPlay()">
+            <i class="bi bi-play-fill" id="mainPlayIcon"></i>
+        </button>
+
+        <div class="progress-wrapper">
+            <span class="time-label" id="currentTime">0:00</span>
+            <div class="progress-container" id="progressContainer" onclick="seekAudio(event)">
+                <div class="progress-fill" id="progressFill">
+                    <div class="progress-thumb"></div>
+                </div>
+            </div>
+            <span class="time-label" id="totalDuration">0:00</span>
+        </div>
+    </div>
+
+    <div class="player-volume">
+        <button type="button" class="volume-btn" onclick="toggleMute()">
+            <i class="bi bi-volume-up-fill" id="volumeIcon"></i>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.02" value="1" oninput="changeVolume(this.value)" />
+    </div>
+
+    <audio id="mainAudio" preload="metadata"></audio>
+</div>
+
+<script>
+    let currentTrackId = null;
+    let lastVolume = 1;
+
+    const audio = document.getElementById('mainAudio');
+    const playerBar = document.getElementById('playerBar');
+    const mainPlayIcon = document.getElementById('mainPlayIcon');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeEl = document.getElementById('currentTime');
+    const totalDurationEl = document.getElementById('totalDuration');
+    const volumeIcon = document.getElementById('volumeIcon');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    function formatTime(sec) {
+        if (isNaN(sec)) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function playTrack(id, audioUrl, title, artist, coverUrl) {
+        if (!audioUrl) return;
+
+        if (currentTrackId === id) {
+            toggleMainPlay();
+            return;
+        }
+
+        if (currentTrackId) {
+            const prevIcon = document.getElementById('icon-' + currentTrackId);
+            const prevCard = document.getElementById('card-' + currentTrackId);
+            if (prevIcon) prevIcon.className = 'bi bi-play-fill';
+            if (prevCard) prevCard.classList.remove('playing');
+        }
+
+        currentTrackId = id;
+        audio.src = audioUrl;
+        document.getElementById('playerTitle').textContent = title;
+        document.getElementById('playerArtist').textContent = artist;
+
+        const thumb = document.getElementById('playerThumb');
+        thumb.innerHTML = coverUrl
+            ? `<img src="${coverUrl}" alt="cover" />`
+            : `<i class="bi bi-disc-fill"></i>`;
+
+        playerBar.classList.add('active');
+        audio.play();
+    }
+
+    function toggleMainPlay() {
+        if (!audio.src) return;
+        if (audio.paused) {
+            audio.play();
+        } else {
+            audio.pause();
+        }
+    }
+
+    function seekAudio(e) {
+        if (!audio.duration) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const percent = Math.max(0, Math.min(1, clickX / rect.width));
+        audio.currentTime = percent * audio.duration;
+    }
+
+    function changeVolume(val) {
+        audio.volume = val;
+        audio.muted = (val == 0);
+        updateVolumeIcon(val);
+    }
+
+    function toggleMute() {
+        if (audio.muted || audio.volume === 0) {
+            audio.muted = false;
+            audio.volume = lastVolume > 0 ? lastVolume : 1;
+            volumeSlider.value = audio.volume;
+        } else {
+            lastVolume = audio.volume;
+            audio.muted = true;
+            volumeSlider.value = 0;
+        }
+        updateVolumeIcon(audio.muted ? 0 : audio.volume);
+    }
+
+    function updateVolumeIcon(val) {
+        if (val == 0) volumeIcon.className = 'bi bi-volume-mute-fill';
+        else if (val < 0.5) volumeIcon.className = 'bi bi-volume-down-fill';
+        else volumeIcon.className = 'bi bi-volume-up-fill';
+    }
+
+    audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = percent + '%';
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+        }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+        totalDurationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('play', () => {
+        playerBar.classList.add('is-playing');
+        mainPlayIcon.className = 'bi bi-pause-fill';
+        if (currentTrackId) {
+            const icon = document.getElementById('icon-' + currentTrackId);
+            const card = document.getElementById('card-' + currentTrackId);
+            if (icon) icon.className = 'bi bi-pause-fill';
+            if (card) card.classList.add('playing');
+        }
+    });
+
+    audio.addEventListener('pause', () => {
+        playerBar.classList.remove('is-playing');
+        mainPlayIcon.className = 'bi bi-play-fill';
+        if (currentTrackId) {
+            const icon = document.getElementById('icon-' + currentTrackId);
+            if (icon) icon.className = 'bi bi-play-fill';
+        }
+    });
+
+    audio.addEventListener('ended', () => {
+        playerBar.classList.remove('is-playing');
+        mainPlayIcon.className = 'bi bi-play-fill';
+        progressFill.style.width = '0%';
+        if (currentTrackId) {
+            const icon = document.getElementById('icon-' + currentTrackId);
+            const card = document.getElementById('card-' + currentTrackId);
+            if (icon) icon.className = 'bi bi-play-fill';
+            if (card) card.classList.remove('playing');
+        }
+    });
+</script>
+
+</body>
+</html>

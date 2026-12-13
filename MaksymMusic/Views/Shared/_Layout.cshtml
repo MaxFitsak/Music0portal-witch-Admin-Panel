@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — MusicPortal</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <a class="logo" asp-controller="Home" asp-action="Index">Music<span>Portal</span></a>
+
+    <form class="search" role="search" asp-controller="Home" asp-action="Index" method="get">
+        <input type="search" name="q" placeholder="Найти трек, исполнителя или альбом" aria-label="Поиск" />
+    </form>
+
+    <nav class="auth">
+        <a class="btn btn-ghost" href="/Account/Login">Войти</a>
+        <a class="btn btn-primary" href="/Account/Register">Регистрация</a>
+    </nav>
+</header>
+
+<main class="content">
+    @RenderBody()
+</main>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <a class="logo" asp-controller="Home" asp-action="Index">Music<span>Portal</span></a>
+        <nav class="footer-links">
+            <a href="#">О нас</a>
+            <a href="#">Правила</a>
+            <a href="#">Конфиденциальность</a>
+            <a href="#">Контакты</a>
+        </nav>
+        <p>© @DateTime.Now.Year MusicPortal. Все права защищены.</p>
+    </div>
+</footer>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

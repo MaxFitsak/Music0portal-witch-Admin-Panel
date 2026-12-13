@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+
+# Загруженные пользователями файлы
+MaksymMusic/wwwroot/uploads/tracks/*
+MaksymMusic/wwwroot/uploads/covers/*
+!MaksymMusic/wwwroot/uploads/tracks/.gitkeep
+!MaksymMusic/wwwroot/uploads/covers/.gitkeep

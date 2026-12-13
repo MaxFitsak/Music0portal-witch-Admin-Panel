@@ -1,0 +1,503 @@
+@model Application.DTOs.LoginDTO
+@{
+    ViewData["Title"] = "Вхід - Maksym Music";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary-violet: #7c3aed;
+            --primary-violet-hover: #6d28d9;
+            --accent-pink: #ec4899;
+            --dark-bg: #0f0b1a;
+            --light-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+            --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at bottom right, #311042, #0f172a 60%, #090d16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            display: flex;
+            background: var(--light-bg);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 940px;
+            min-height: 580px;
+            overflow: hidden;
+        }
+
+        /* Левая промо-панель */
+        .auth-promo {
+            flex: 1;
+            background: linear-gradient(160deg, rgba(15, 11, 26, 0.82) 0%, rgba(76, 29, 149, 0.85) 55%, rgba(219, 39, 119, 0.78) 100%),
+                        url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            padding: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #ffffff;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-badge .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--brand-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .brand-badge .name-main {
+            background: var(--brand-gradient);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 8px;
+        }
+
+        .brand-badge .name-sub {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .equalizer {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 18px;
+            margin-left: 6px;
+        }
+
+        .equalizer span {
+            width: 3px;
+            background: #f472b6;
+            border-radius: 2px;
+            animation: bounce 1.2s ease-in-out infinite;
+        }
+
+        .equalizer span:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+        .equalizer span:nth-child(2) { height: 16px; animation-delay: 0.3s; }
+        .equalizer span:nth-child(3) { height: 12px; animation-delay: 0.5s; }
+        .equalizer span:nth-child(4) { height: 6px; animation-delay: 0.2s; }
+
+        @@keyframes bounce {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1); }
+        }
+
+        .promo-content h1 {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .promo-content p {
+            color: #e2e8f0;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* Виджет "Сейчас играет" */
+        .now-playing-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .now-playing-disc {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            animation: spin 6s linear infinite;
+        }
+
+        @@keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .now-playing-info {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .now-playing-info strong {
+            display: block;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .now-playing-info span {
+            color: #cbd5e1;
+        }
+
+        /* Правая панель с формой */
+        .auth-form-panel {
+            flex: 1.1;
+            padding: 44px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .top-switch {
+            align-self: flex-end;
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 28px;
+        }
+
+        .top-switch a {
+            color: var(--primary-violet);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .top-switch a:hover {
+            color: var(--accent-pink);
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .form-subtitle {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 42px 14px 45px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            background-color: #ffffff;
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+        }
+
+        .input-group:focus-within .input-icon {
+            color: var(--primary-violet);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-violet);
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-gray);
+            cursor: pointer;
+        }
+
+        .remember-me input {
+            accent-color: var(--primary-violet);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary-violet);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--brand-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px rgba(236, 72, 153, 0.35);
+            opacity: 0.96;
+        }
+
+        .divider {
+            text-align: center;
+            position: relative;
+            margin: 24px 0 18px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .divider::before, .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 38%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .social-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .social-btn.google { color: #ea4335; }
+        .social-btn.spotify { color: #1db954; }
+        .social-btn.apple { color: #0f172a; }
+
+        .partner-link {
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .partner-link a {
+            color: var(--text-gray);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .partner-link a:hover {
+            color: var(--primary-violet);
+        }
+
+        .text-danger {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        @@media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+            }
+            .auth-promo {
+                padding: 30px;
+                min-height: 260px;
+            }
+            .auth-form-panel {
+                padding: 30px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="auth-promo">
+        <div class="brand-badge">
+            <div class="logo-icon"><i class="bi bi-soundwave"></i></div>
+            <span class="name-main">MAKSYM</span>
+            <span class="name-sub">MUSIC</span>
+            <div class="equalizer">
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="promo-content">
+            <h1>З поверненням<br/>у світ музики</h1>
+            <p>Твої збережені треки, альбоми та персональні рекомендації вже чекають на тебе.</p>
+
+            <div class="now-playing-card">
+                <div class="now-playing-disc">
+                    <i class="bi bi-disc"></i>
+                </div>
+                <div class="now-playing-info">
+                    <strong>Топ-чарт України • Live</strong>
+                    <span>Слухають прямо зараз на Maksym Music</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-form-panel">
+        <div class="top-switch">
+            Ще немає акаунту? <a href="/Auth/Register">Зареєструватися</a>
+        </div>
+
+        <h2 class="form-title">Вхід в акаунт</h2>
+        <p class="form-subtitle">Введіть свої дані, щоб продовжити прослуховування</p>
+
+        <form asp-controller="Auth" asp-action="Login" method="post">
+            <div class="input-group">
+                <i class="bi bi-envelope input-icon"></i>
+                <input asp-for="Email" type="email" class="input-field" placeholder="Електронна пошта" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="input-group">
+                <i class="bi bi-lock input-icon"></i>
+                <input asp-for="Password" type="password" id="loginPasswordInput" class="input-field" placeholder="Пароль" required />
+                <i class="bi bi-eye password-toggle" id="toggleLoginPassword"></i>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="RememberMe" />
+                    <span>Запам'ятати мене</span>
+                </label>
+                <a href="/Auth/ForgotPassword" class="forgot-link">Забули пароль?</a>
+            </div>
+
+            <div asp-validation-summary="All" style="color: #ef4444; margin-bottom: 15px; font-size: 13px;"></div>
+
+            <button type="submit" class="btn-submit">Увійти в плеєр</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const toggleLogin = document.getElementById('toggleLoginPassword');
+    const pwdLogin = document.getElementById('loginPasswordInput');
+
+    if (toggleLogin && pwdLogin) {
+        toggleLogin.addEventListener('click', function () {
+            const isPassword = pwdLogin.getAttribute('type') === 'password';
+            pwdLogin.setAttribute('type', isPassword ? 'text' : 'password');
+            this.classList.toggle('bi-eye');
+            this.classList.toggle('bi-eye-slash');
+        });
+    }
+</script>
+
+</body>
+</html>
